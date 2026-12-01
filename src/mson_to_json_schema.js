@@ -53,8 +53,19 @@ function convert(mson, options) {
     schema.type = 'object';
     schema.required = [];
     schema.properties = {};
+    var includeRefs = [];
     for (var j = 0; mson.content && j < mson.content.length; j++) {
         const member = mson.content[j];
+        if (member.element === "ref") {
+            // MSON mixin include: keep it as a reference to the included
+            // type's definition, composed with allOf below in the same
+            // shape used for base types, instead of merging its members.
+            const href = member.content && member.content.href;
+            if (href) {
+                includeRefs.push({ '$ref': componentsPath + escapeJSONPointer(href) });
+            }
+            continue;
+        }
         if (member.element !== "member") continue;
         var propertySchema = convert(member.content.value, options);
         if (member.meta && member.meta.description) {
@@ -94,6 +105,22 @@ function convert(mson, options) {
     // According to schema definition, required is a stringArray, which must be non-empty
     if (schema.required.length === 0) {
         delete schema.required
+    }
+
+    if (includeRefs.length > 0) {
+        var parts = includeRefs;
+        if (mson.element !== 'object') {
+            // the type extends a base type: the base comes first
+            parts = [{ '$ref': componentsPath + escapeJSONPointer(mson.element) }].concat(parts);
+        }
+        if (Object.keys(schema.properties).length > 0 || schema.required) {
+            return { 'allOf': parts.concat([schema]) };
+        }
+        // no members of its own: the composition is just the reference(s)
+        if (parts.length === 1) {
+            return parts[0];
+        }
+        return { 'allOf': parts };
     }
 
     if (mson.element !== 'object') {

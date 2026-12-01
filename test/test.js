@@ -36,6 +36,8 @@ var remote = 'https://raw.githubusercontent.com/apiaryio/api-blueprint/format-1A
     includedFiles = [
         'Attributes.md',
         'Schema.md',
+        'Issue-#78.md',
+        'OpenAPI3_Issue-#78.md',
         'Issue-#15.md',
         'Issue-#22.md',
         'Issue-#23.md',
