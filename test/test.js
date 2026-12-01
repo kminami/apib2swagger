@@ -17,8 +17,6 @@ var remote = 'https://raw.githubusercontent.com/apiaryio/api-blueprint/format-1A
     localOutput = 'test/output/',
     prepare = process.env.PREPARE === "true",
     files = [
-        'Issue-#78.md',
-        'OpenAPI3_Issue-#78.md',
         '01. Simplest API.md',
         '02. Resource and Actions.md',
         '03. Named Resource and Actions.md',
@@ -38,6 +36,8 @@ var remote = 'https://raw.githubusercontent.com/apiaryio/api-blueprint/format-1A
     includedFiles = [
         'Attributes.md',
         'Schema.md',
+        'Issue-#78.md',
+        'OpenAPI3_Issue-#78.md',
         'Issue-#15.md',
         'Issue-#22.md',
         'Issue-#23.md',
