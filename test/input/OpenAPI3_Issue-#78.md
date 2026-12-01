@@ -23,6 +23,20 @@ FORMAT: 1A
 - Include `Person`
 - Include `Named`
 
+## `Employee` (Base)
+
+- Include `Person`
+- salary (number)
+
+## `PersonAlias` (object)
+
+- Include `Person`
+
+## `Contact` (object)
+
+- Include `Person`
+- Include `Named`
+
 # Group Members
 
 ## Member Registrations [/accounts/register]

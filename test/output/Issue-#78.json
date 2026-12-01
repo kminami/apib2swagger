@@ -132,30 +132,56 @@
       ]
     },
     "Member": {
-      "type": "object",
-      "required": [
-        "uid",
-        "first_name",
-        "last_name",
-        "id"
-      ],
-      "properties": {
-        "uid": {
-          "type": "string"
+      "allOf": [
+        {
+          "$ref": "#/definitions/Person"
         },
-        "first_name": {
-          "type": "string"
+        {
+          "$ref": "#/definitions/Named"
         },
-        "last_name": {
-          "type": "string"
-        },
-        "id": {
-          "type": "number"
-        },
-        "name": {
-          "type": "string"
+        {
+          "type": "object",
+          "required": [
+            "uid"
+          ],
+          "properties": {
+            "uid": {
+              "type": "string"
+            }
+          }
         }
-      }
+      ]
+    },
+    "Employee": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Base"
+        },
+        {
+          "$ref": "#/definitions/Person"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "salary": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "PersonAlias": {
+      "$ref": "#/definitions/Person"
+    },
+    "Contact": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Person"
+        },
+        {
+          "$ref": "#/definitions/Named"
+        }
+      ]
     },
     "Member Registrations": {}
   },

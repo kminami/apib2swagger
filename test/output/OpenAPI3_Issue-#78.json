@@ -130,30 +130,56 @@
         ]
       },
       "Member": {
-        "type": "object",
-        "required": [
-          "uid",
-          "first_name",
-          "last_name",
-          "id"
-        ],
-        "properties": {
-          "uid": {
-            "type": "string"
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Person"
           },
-          "first_name": {
-            "type": "string"
+          {
+            "$ref": "#/components/schemas/Named"
           },
-          "last_name": {
-            "type": "string"
-          },
-          "id": {
-            "type": "number"
-          },
-          "name": {
-            "type": "string"
+          {
+            "type": "object",
+            "required": [
+              "uid"
+            ],
+            "properties": {
+              "uid": {
+                "type": "string"
+              }
+            }
           }
-        }
+        ]
+      },
+      "Employee": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Base"
+          },
+          {
+            "$ref": "#/components/schemas/Person"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "salary": {
+                "type": "number"
+              }
+            }
+          }
+        ]
+      },
+      "PersonAlias": {
+        "$ref": "#/components/schemas/Person"
+      },
+      "Contact": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Person"
+          },
+          {
+            "$ref": "#/components/schemas/Named"
+          }
+        ]
       }
     }
   },
