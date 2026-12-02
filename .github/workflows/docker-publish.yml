@@ -49,6 +49,12 @@ jobs:
       contents: read
       packages: write
 
+    # Mapped at job level so the Docker Hub steps below can skip
+    # themselves until the secrets are configured.
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -83,3 +89,25 @@ jobs:
 
           docker tag $IMAGE_NAME $IMAGE_ID:$VERSION
           docker push $IMAGE_ID:$VERSION
+
+      # Docker Hub publishing runs after the GHCR push, so a Docker Hub
+      # problem can never block the GHCR publication.
+      - name: Log into Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push image to Docker Hub
+        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        run: |
+          # Same version computation as the GHCR push above.
+          VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/\(.*\),\1,')
+
+          [[ "${{ github.ref }}" == "refs/tags/"* ]] && VERSION=$(echo $VERSION | sed -e 's/^v//')
+
+          [ "$VERSION" == "master" ] && VERSION=latest
+
+          docker tag "$IMAGE_NAME" "docker.io/$DOCKERHUB_USERNAME/$IMAGE_NAME:$VERSION"
+          docker push "docker.io/$DOCKERHUB_USERNAME/$IMAGE_NAME:$VERSION"
