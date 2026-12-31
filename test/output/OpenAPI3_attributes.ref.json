@@ -54,7 +54,9 @@
         "summary": "Some resource",
         "operationId": "Some resource",
         "description": "",
-        "tags": [],
+        "tags": [
+          "Some resource"
+        ],
         "parameters": []
       }
     },
@@ -100,7 +102,9 @@
         "summary": "Some resource",
         "operationId": "Some resource_2",
         "description": "",
-        "tags": [],
+        "tags": [
+          "Some resource"
+        ],
         "parameters": [],
         "requestBody": {
           "content": {
@@ -142,7 +146,9 @@
         "summary": "Some resource",
         "operationId": "Some resource_3",
         "description": "",
-        "tags": [],
+        "tags": [
+          "Some resource"
+        ],
         "parameters": []
       }
     }
@@ -170,5 +176,9 @@
       }
     }
   },
-  "tags": []
+  "tags": [
+    {
+      "name": "Some resource"
+    }
+  ]
 }

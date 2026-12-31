@@ -61,7 +61,10 @@ var apib2swagger = module.exports.convertParsed = function (apib, options) {
         }
         category.content.forEach(function (content) {
             if (content.element === 'resource') {
-                // (name, description) in Resource section are discarded
+                if (openApi3 && content.name) {
+                    tags[content.name] = { name: content.name };
+                    if (content.description) tags[content.name].description = content.description;
+                }
                 const definitions = swaggerDefinitions(content, options);
                 if (openApi3) {
                     output.components.schemas = { ...output.components.schemas, ...definitions }
@@ -141,17 +144,19 @@ var swaggerPaths = function (context, tag, resource) {
     var uriTemplate = UriTemplate.parse(resource.uriTemplate),
         pathName = swaggerPathName(uriTemplate);
     var pathParams = processParameters(resource.parameters, uriTemplate, context.options); // for swagger ui
+    const operationTags = tag ? [tag] : [];
+    if (context.options.openApi3 && resource.name) operationTags.push(resource.name);
     for (var k = 0; k < resource.actions.length; k++) {
         var action = resource.actions[k];
         if (!action.attributes.uriTemplate) {
             if (!paths[pathName]) paths[pathName] = {};
-            paths[pathName][action.method.toLowerCase()] = swaggerOperation(context, pathParams, uriTemplate, action, tag);
+            paths[pathName][action.method.toLowerCase()] = swaggerOperation(context, pathParams, uriTemplate, action, operationTags);
             continue;
         }
         var attrUriTemplate = UriTemplate.parse(action.attributes.uriTemplate),
             attrPathName = swaggerPathName(attrUriTemplate);
         if (!paths[attrPathName]) paths[attrPathName] = {};
-        paths[attrPathName][action.method.toLowerCase()] = swaggerOperation(context, [], attrUriTemplate, action, tag);
+        paths[attrPathName][action.method.toLowerCase()] = swaggerOperation(context, [], attrUriTemplate, action, operationTags);
     }
 };
 
@@ -173,7 +178,7 @@ var swaggerOperation = function (context, pathParams, uriTemplate, action, tag) 
         'summary': action.name,
         'operationId': opId,
         'description': action.description,
-        'tags': tag ? [tag] : [],
+        'tags': tag,
         'parameters': pathParams.concat(processParameters(action.parameters, uriTemplate, context.options))
     };
     var produces = {}, producesExist = false;

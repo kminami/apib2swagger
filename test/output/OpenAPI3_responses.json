@@ -109,7 +109,9 @@
         "summary": "Some resource",
         "operationId": "Some resource",
         "description": "",
-        "tags": [],
+        "tags": [
+          "Some resource"
+        ],
         "parameters": []
       },
       "post": {
@@ -153,7 +155,9 @@
         "summary": "Some resource",
         "operationId": "Some resource_2",
         "description": "",
-        "tags": [],
+        "tags": [
+          "Some resource"
+        ],
         "parameters": []
       }
     },
@@ -209,7 +213,9 @@
         "summary": "Some resource",
         "operationId": "Some resource_3",
         "description": "",
-        "tags": [],
+        "tags": [
+          "Some resource"
+        ],
         "parameters": []
       }
     },
@@ -234,7 +240,9 @@
         "summary": "Message",
         "operationId": "Message",
         "description": "",
-        "tags": [],
+        "tags": [
+          "Message"
+        ],
         "parameters": []
       }
     }
@@ -259,5 +267,12 @@
       }
     }
   },
-  "tags": []
+  "tags": [
+    {
+      "name": "Some resource"
+    },
+    {
+      "name": "Message"
+    }
+  ]
 }

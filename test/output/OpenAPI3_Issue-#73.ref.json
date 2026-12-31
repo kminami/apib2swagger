@@ -33,6 +33,7 @@
         "operationId": "Get extensions",
         "description": "",
         "tags": [
+          "Extensions",
           "Extensions"
         ],
         "parameters": []

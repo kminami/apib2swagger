@@ -32,7 +32,8 @@
         "operationId": "Submit Registration",
         "description": "",
         "tags": [
-          "Members"
+          "Members",
+          "Member Registrations"
         ],
         "parameters": [],
         "requestBody": {
@@ -151,6 +152,9 @@
   "tags": [
     {
       "name": "Members"
+    },
+    {
+      "name": "Member Registrations"
     }
   ]
 }
