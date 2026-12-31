@@ -13,6 +13,9 @@ on:
   # Run tests for any PRs.
   pull_request:
 
+permissions:
+  contents: read
+
 env:
   # TODO: Change variable to your image's name.
   IMAGE_NAME: apib2swagger
@@ -49,11 +52,10 @@ jobs:
       contents: read
       packages: write
 
-    # Mapped at job level so the Docker Hub steps below can skip
-    # themselves until the secrets are configured.
     env:
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      # Only stable (vX.Y.Z) and prerelease (vX.Y.Z-...) tags may publish;
+      # anything else matching v* (e.g. vNext) fails before any push.
+      TAG_REGEX: '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
 
     steps:
       - uses: actions/checkout@v4
@@ -70,63 +72,70 @@ jobs:
 
       - name: Push image to GitHub Container Registry
         run: |
-          IMAGE_ID=ghcr.io/${{ github.repository_owner }}/$IMAGE_NAME
+          IMAGE_ID="ghcr.io/$GITHUB_REPOSITORY_OWNER/$IMAGE_NAME"
 
           # Change all uppercase to lowercase
-          IMAGE_ID=$(echo $IMAGE_ID | tr '[A-Z]' '[a-z]')
-
-          # Strip git ref prefix from version
-          VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/\(.*\),\1,')
+          IMAGE_ID="${IMAGE_ID,,}"
 
           # Tagging policy:
           # - master -> edge (no latest)
-          # - stable v* tag (no "-") -> <version> and latest
-          # - prerelease v* tag (contains "-") -> <version> only
-          if [[ "${{ github.ref }}" == "refs/tags/"* ]]; then
-            # Strip "v" prefix from tag name
-            VERSION=$(echo $VERSION | sed -e 's/^v//')
+          # - stable vX.Y.Z tag -> <version> and latest
+          # - prerelease vX.Y.Z-... tag -> <version> only
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG_NAME="${GITHUB_REF#refs/tags/}"
+            if [[ ! "$TAG_NAME" =~ $TAG_REGEX ]]; then
+              echo "Tag $TAG_NAME is not a release version tag; refusing to publish." >&2
+              exit 1
+            fi
+            VERSION="${TAG_NAME#v}"
             TAGS=("$VERSION")
             if [[ "$VERSION" != *-* ]]; then
               TAGS+=(latest)
             fi
           else
+            VERSION="${GITHUB_REF#refs/heads/}"
             if [ "$VERSION" == "master" ]; then
               VERSION=edge
             fi
             TAGS=("$VERSION")
           fi
 
-          echo IMAGE_ID=$IMAGE_ID
-          echo VERSION=$VERSION
-          echo TAGS="${TAGS[*]}"
+          echo "IMAGE_ID=$IMAGE_ID"
+          echo "VERSION=$VERSION"
+          echo "TAGS=${TAGS[*]}"
 
           for TAG in "${TAGS[@]}"; do
-            docker tag $IMAGE_NAME $IMAGE_ID:$TAG
-            docker push $IMAGE_ID:$TAG
+            docker tag "$IMAGE_NAME" "$IMAGE_ID:$TAG"
+            docker push "$IMAGE_ID:$TAG"
           done
 
       # Docker Hub publishing runs after the GHCR push, so a Docker Hub
-      # problem can never block the GHCR publication.
+      # problem cannot block the GHCR publication itself (the job still
+      # fails, so missing secrets are noticed instead of silently skipped).
       - name: Log into Docker Hub
-        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Push image to Docker Hub
-        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
           # Same tagging policy as the GHCR push above.
-          VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/\(.*\),\1,')
-
-          if [[ "${{ github.ref }}" == "refs/tags/"* ]]; then
-            VERSION=$(echo $VERSION | sed -e 's/^v//')
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG_NAME="${GITHUB_REF#refs/tags/}"
+            if [[ ! "$TAG_NAME" =~ $TAG_REGEX ]]; then
+              echo "Tag $TAG_NAME is not a release version tag; refusing to publish." >&2
+              exit 1
+            fi
+            VERSION="${TAG_NAME#v}"
             TAGS=("$VERSION")
             if [[ "$VERSION" != *-* ]]; then
               TAGS+=(latest)
             fi
           else
+            VERSION="${GITHUB_REF#refs/heads/}"
             if [ "$VERSION" == "master" ]; then
               VERSION=edge
             fi
