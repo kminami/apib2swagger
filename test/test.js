@@ -192,6 +192,34 @@ describe("apib2swagger", function () {
         });
     });
 
+    describe("#resource metadata", function () {
+        it('preserves resource names and descriptions in OpenAPI 3', function (done) {
+            const apib = `FORMAT: 1A
+# API
+
+# Group Example group
+
+## Example resource [/things]
+A resource description.
+
+### Get things [GET]
++ Response 200 (application/json)
+`;
+            apib2swagger.convert(apib, { openApi3: true }, function (error, result) {
+                if (error) {
+                    return done(error);
+                }
+
+                assert.deepStrictEqual(result.swagger.tags, [
+                    { name: 'Example group' },
+                    { name: 'Example resource', description: 'A resource description.' }
+                ]);
+                assert.deepStrictEqual(result.swagger.paths['/things'].get.tags, ['Example group', 'Example resource']);
+                done();
+            });
+        });
+    });
+
     describe("#noconvert()", function () {
         it('success', function (done) {
             apib2swagger.noconvert('', function (error, result) {

@@ -42,7 +42,8 @@
         "operationId": "Get one user",
         "description": "",
         "tags": [
-          "Users"
+          "Users",
+          "A user"
         ],
         "parameters": []
       }
@@ -125,6 +126,9 @@
   "tags": [
     {
       "name": "Users"
+    },
+    {
+      "name": "A user"
     }
   ]
 }

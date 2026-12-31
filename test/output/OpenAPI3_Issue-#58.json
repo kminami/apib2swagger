@@ -47,7 +47,8 @@
         "operationId": "Get one user",
         "description": "",
         "tags": [
-          "Users"
+          "Users",
+          "A user"
         ],
         "parameters": []
       }
@@ -93,7 +94,8 @@
         "operationId": "Post a user",
         "description": "",
         "tags": [
-          "Users"
+          "Users",
+          "Some users"
         ],
         "parameters": [],
         "requestBody": {
@@ -153,7 +155,8 @@
         "operationId": "Get a collection of users",
         "description": "",
         "tags": [
-          "Users"
+          "Users",
+          "Some users"
         ],
         "parameters": []
       }
@@ -197,6 +200,12 @@
   "tags": [
     {
       "name": "Users"
+    },
+    {
+      "name": "A user"
+    },
+    {
+      "name": "Some users"
     }
   ]
 }

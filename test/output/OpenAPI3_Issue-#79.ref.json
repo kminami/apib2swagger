@@ -31,7 +31,8 @@
         "operationId": "Some super awesome endpoint",
         "description": "",
         "tags": [
-          "A Group"
+          "A Group",
+          "Some URL"
         ],
         "parameters": [],
         "requestBody": {
@@ -53,6 +54,9 @@
   "tags": [
     {
       "name": "A Group"
+    },
+    {
+      "name": "Some URL"
     }
   ]
 }
