@@ -17,7 +17,7 @@ const parseResponseSchema = (schema, options) => {
         // Nullability is adapted to the target mode in setResponseSchema,
         // together with the schemas from every other source.
         return result
-    } catch (e) { }
+    } catch { }
 }
 
 const parseResponseBody = (body, header, options) => {
@@ -29,7 +29,7 @@ const parseResponseBody = (body, header, options) => {
     } 
     try {
         return JSON.parse(body);
-    } catch (e) { }
+    } catch { }
 }
 
 const getResponseSchema = (response, options) => {
@@ -61,7 +61,7 @@ const getResponseSchema = (response, options) => {
             };
         }
     }
-    for (let content of response.content) {
+    for (const content of response.content) {
         const schema = generateSchemaFromExample(response.headers, content.content, options)
         if (schema) {
             return schema
@@ -87,7 +87,7 @@ const setResponseSchema = (responses, response, schema, options) => {
     // TODO: Skip this for OpenAPI 3.1.x or later.
     try {
         schema = toOpenApi(schema)
-    } catch (e) {
+    } catch {
         return responses // TODO: Handle error
     }
 
@@ -110,7 +110,7 @@ const setResponseSchema = (responses, response, schema, options) => {
     }
 
     // If a schema already exists, we need to use oneOf for additional unique schemas.
-    let existingSchema = { ...responses[response.name].content[contentType].schema }
+    const existingSchema = { ...responses[response.name].content[contentType].schema }
     // It is possible that the given schema is a duplicate. If that's the case, we don't add it.
     if (isEqual(existingSchema, schema)){
         return responses
@@ -163,10 +163,8 @@ const setResponseExample = (responses, response, header, body, options) => {
 module.exports.processResponses = (examples, options) => {
     let responses = {};
     const { openApi3 } = options;
-    for (var l = 0; l < examples.length; l++) {
-        var example = examples[l];
-        for (var m = 0; m < example.responses.length; m++) {
-            var response = example.responses[m];
+    for (const example of examples) {
+        for (const response of example.responses) {
 
             if (!responses[response.name]) {
                 responses[response.name] = { description: {}, headers: {} }
@@ -189,10 +187,9 @@ module.exports.processResponses = (examples, options) => {
                 responses = setResponseSchema(responses, response, schema, options)
             }
             
-            for (var n = 0; n < response.headers.length; n++) {
-                var header = response.headers[n];
+            for (const header of response.headers) {
                 if (header.name.toLowerCase() === 'content-type') {
-                    let body = parseResponseBody(response.body, header, options)
+                    const body = parseResponseBody(response.body, header, options)
                     if (body || body === '') {
                         responses = setResponseExample(responses, response, header, body, options) 
                     }
